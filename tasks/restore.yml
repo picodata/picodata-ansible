@@ -170,7 +170,7 @@
     - name: ({{ cluster_name }}) Replace IP addresses in instance configs
       ansible.builtin.replace:
         path: '{{ conf_dir }}/{{ cluster_name }}/{{ item.0 }}.conf'
-        regexp: '{{ item.1.old_ip }}'
+        regexp: '(?<![0-9A-Za-z_.:-]){{ item.1.old_ip | regex_escape }}(?![0-9A-Za-z_.-])'
         replace: '{{ item.1.new_ip }}'
       with_nested:
         - "{{ instances_on_host }}"
