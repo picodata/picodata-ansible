@@ -10,3 +10,11 @@ Environment={{ param }}='{{ val | replace ("<INSTANCE_NUM>", "%02d"|format(insta
 {% endif %}
 {% endfor %}
 {% endif %}
+
+{% for param, val in systemd_params_tier | dictsort %}
+{% if param == 'CPUAffinity' %}
+{{ param }}={{ val | replace ("<INSTANCE_NUM>", "%d"|format(instance_index|int)) }}
+{% else %}
+{{ param }}={{ val }}
+{% endif %}
+{% endfor %}

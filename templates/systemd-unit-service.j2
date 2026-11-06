@@ -66,7 +66,7 @@ ExecStartPre=/bin/sh -c 'mkdir -p {{ wal_dir }}/{{ cluster_name }}/%i'
 ExecStart={{ bin_dir }}/picodata run --config {{ conf_dir }}/{{ cluster_name }}/%i.conf
 {% endif %}
 
-{% for param, val in systemd_params_tier| default({}) |dictsort %}
+{% for param, val in (systemd_params_tier if autonames else systemd_params_default) | default({}) | dictsort %}
 {% if param == 'CPUAffinity' %}
 {{ param }}={{ val | replace ("<INSTANCE_NUM>", "%d"|format(instance_index|int) )}}
 {% else %}
