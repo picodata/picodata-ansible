@@ -68,9 +68,9 @@
             --peer {{ peer_address }}
             {% if iproto_tls == true %}
             --tls-auth
-            --tls-cert {{ cert_dir }}/{{ cluster_name }}/tls/{{ iproto_cert_file | basename }}
-            --tls-key {{ cert_dir }}/{{ cluster_name }}/tls/{{ iproto_key_file | basename }}
-            --tls-ca {{ cert_dir }}/{{ cluster_name }}/tls/{{ iproto_ca_file | basename }}
+            --tls-cert {{ cert_dir }}/{{ cluster_name }}/iproto/{{ iproto_cert_file | basename }}
+            --tls-key {{ cert_dir }}/{{ cluster_name }}/iproto/{{ iproto_key_file | basename }}
+            --tls-ca {{ cert_dir }}/{{ cluster_name }}/iproto/{{ iproto_ca_file | basename }}
             {% endif %}
             --service-password-file {{ data_dir }}/{{ cluster_name }}/{{ instances_on_host[0] }}/.picodata-cookie
             | grep '^{{ instance }} '
@@ -120,9 +120,9 @@
             --peer {{ peer_address }}
             {% if iproto_tls == true %}
             --tls-auth
-            --tls-cert {{ cert_dir }}/{{ cluster_name }}/tls/{{ iproto_cert_file | basename }}
-            --tls-key {{ cert_dir }}/{{ cluster_name }}/tls/{{ iproto_key_file | basename }}
-            --tls-ca {{ cert_dir }}/{{ cluster_name }}/tls/{{ iproto_ca_file | basename }}
+            --tls-cert {{ cert_dir }}/{{ cluster_name }}/iproto/{{ iproto_cert_file | basename }}
+            --tls-key {{ cert_dir }}/{{ cluster_name }}/iproto/{{ iproto_key_file | basename }}
+            --tls-ca {{ cert_dir }}/{{ cluster_name }}/iproto/{{ iproto_ca_file | basename }}
             {% endif %}
             --password-file {{ data_dir }}/{{ cluster_name }}/{{ instances_on_host[0] }}/.picodata-cookie
             {% if picodata_version is version('26.2', '<') %}-a chap-sha1 {% endif %}
