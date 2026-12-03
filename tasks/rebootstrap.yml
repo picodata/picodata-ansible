@@ -48,7 +48,9 @@
   delegate_to: localhost
   run_once: true
 
-- block:
+- name: Processing rebootstrap tasks
+  block:
+
   - name: ({{ cluster_name }}) Find index for instance {{ instance }} in list
     ansible.builtin.set_fact:
       instance_index: '{{ list_instance_names.index(instance) }}'
@@ -81,14 +83,20 @@
       var: result_status.stdout
     when: debug == true
 
-  - name: ({{ cluster_name }}) Set UUID of instance {{ instance }}
+  - name: ({{ cluster_name }}) Set info about of instance {{ instance }}
     ansible.builtin.set_fact:
   # ex: 772cc0f0-6c3b-4fee-9061-1abeb4ad74e7
       instance_uuid: "{{ result_status.stdout | regex_search('(.{8}-.{4}-.{4}-.{4}-.{12})', '\\1') | list | last }}"
+      instance_state: "{{ (result_status.stdout | regex_findall('\\S+'))[1] }}"
 
   - name: ({{ cluster_name }}) Debug result_uuid
     ansible.builtin.debug:
       var: instance_uuid
+    when: debug == true
+
+  - name: ({{ cluster_name }}) Debug result_state
+    ansible.builtin.debug:
+      var: instance_state
     when: debug == true
 
   - name: ({{ cluster_name }}) Check UUID of instance {{ instance }}
@@ -97,6 +105,38 @@
     when: instance_uuid == ""
     delegate_to: localhost
 
+  - name: ({{ cluster_name }}) Propagate rebootstrap facts
+    ansible.builtin.set_fact:
+      rebootstrap_host: "{{ inventory_hostname }}"
+      instance_state: "{{ hostvars[inventory_hostname].instance_state }}"
+    delegate_to: "{{ item }}"
+    delegate_facts: true
+    loop: "{{ groups['all'] }}"
+
+  when: instance in list_instance_names
+# end block
+
+- name: Processing ask of user
+  block:
+
+  - name: ({{ cluster_name }}) Ask user confirmation for continue
+    ansible.builtin.pause:
+      prompt: "Внимание! Инстанс находится в состоянии `Online`! Введите имя инстанса для подтверждения"
+    register: confirm_input
+
+  - name: ({{ cluster_name }}) Abort if the user declines
+    ansible.builtin.fail:
+      msg: >-
+        Ребутстрап инстанса {{ instance }} отменен
+        Введено: {{ confirm_input.user_input | default('') }}
+    when: confirm_input.user_input | default('') != instance
+
+  run_once: true
+  when: instance_state == "Online"
+# end block
+
+- name: Processing rebootstrap tasks continue
+  block:
 # - stop unit (systemctl or supervisord)
   - name: ({{ cluster_name }}) Stop intsance {{ instance }} systemd service
     ansible.builtin.systemd:

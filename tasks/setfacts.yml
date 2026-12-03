@@ -45,3 +45,8 @@
   ansible.builtin.set_fact:
     listen_address: "{{ listen_address }}"
   when: hostvars[inventory_hostname]['listen_address'] is undefined
+
+- name: ({{ cluster_name }}) setfacts Set server failure domain
+  ansible.builtin.set_fact:
+    autonames: false
+  when: init_system == 'supervisord'

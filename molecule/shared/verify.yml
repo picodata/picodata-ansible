@@ -180,6 +180,13 @@
   hosts: all
   gather_facts: false
   tasks:
+    - name: Stop second instance (list_instance_names[1])
+      ansible.builtin.import_role:
+        name: picodata-ansible
+        tasks_from: stop.yml
+      vars:
+        filter: '{{ list_instance_names[1] }}'
+
     - name: Rebootstrap second instance (list_instance_names[1])
       ansible.builtin.import_role:
         name: picodata-ansible

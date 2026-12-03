@@ -76,21 +76,15 @@ iproto_tls: false
 ansible-playbook -i hosts.yml picodata.yml -t backup
 ```
 
----
-
 Пример команды для восстановления кластера в случае, если кластер уже развернут:
 ```bash
 ansible-playbook -i hosts.yml picodata.yml -t restore
 ```
 
----
-
 Пример команды для восстановления кластера на пустых серверах (будет развернут кластер и выполенено восстановление из последнего бэкапа):
 ```bash
 ansible-playbook -i hosts.yml picodata.yml -t restore_full
 ```
-
----
 
 Пример команды для восстановления кластера из указанного бэкапа:
 ```bash
@@ -99,7 +93,6 @@ ansible-playbook -i hosts.yml picodata.yml -t restore -e restore_dir=20250716203
 
 > Внимание! Восстановление из последнего бэкапа работает только при выставленной переменной `backup_fetch` в `true` (т.е. когда бэкапы выкачиваются на станцию запуска ansible), в остальных случаях необходимо указывать переменную `restore_dir`!
 
----
 Пример восстановления кластера при смене сетевой адресации (например на других сервеерах).
 Создать файл `ip_replacements.yml`, например, в директории с плейбуком. Файл должен содержать массив замен IP-адресов в формате YAML:
 
@@ -129,6 +122,16 @@ ansible-playbook -i hosts.yml picodata.yml -t restore  -e "ip_replacements_file=
 ansible-playbook -i hosts.yml picodata.yml -t restart
 ```
 
+Пример команды для перезапуска инстанса с именем `default_1_1`:
+```bash
+ansible-playbook -i hosts.yml picodata.yml -t restart -e filter="default_1_1"
+```
+
+Пример команды для перезапуска всех инстансов репликасета с именем `default_1`:
+```bash
+ansible-playbook -i hosts.yml picodata.yml -t restart -e filter="default_1"
+```
+
 ---
 
 ## Остановка инстансов кластера
@@ -145,18 +148,24 @@ ansible-playbook -i hosts.yml picodata.yml -t stop
 ansible-playbook -i hosts.yml picodata.yml -t stop -e enable=false
 ```
 
----
-
-Пример команды для остановки инстансов на определенном сервере с именем `host` (из указывается из инвентарного файла):
+Пример команды для остановки инстансов на определенном сервере с именем `host` (указывается из инвентарного файла):
 ```bash
 ansible-playbook -i hosts.yml picodata.yml -t stop -l host
 ```
 
----
-
-Пример команды для остановки инстансов на определенном сервере с именем `host` (из указывается из инвентарного файла) с отключением автоматического запуска после рестарта сервера (только для systemd):
+Пример команды для остановки инстансов на определенном сервере с именем `host` (указывается из инвентарного файла) с отключением автоматического запуска после рестарта сервера (только для systemd):
 ```bash
 ansible-playbook -i hosts.yml picodata.yml -t stop -e enable=false -l host
+```
+
+Пример команды для остановки инстанса с именем `default_1_1`:
+```bash
+ansible-playbook -i hosts.yml picodata.yml -t stop -e filter="default_1_1"
+```
+
+Пример команды для остановки всех инстансов репликасета с именем `default_1`:
+```bash
+ansible-playbook -i hosts.yml picodata.yml -t stop -e filter="default_1"
 ```
 
 ---
@@ -170,11 +179,19 @@ ansible-playbook -i hosts.yml picodata.yml -t stop -e enable=false -l host
 ansible-playbook -i hosts.yml picodata.yml -t start
 ```
 
----
-
 Пример команды для запуска инстансов на определенном сервере с именем `host` (из указывается из инвентарного файла):
 ```bash
 ansible-playbook -i hosts.yml picodata.yml -t start -l host
+```
+
+Пример команды для запуска инстанса с именем `default_1_1`:
+```bash
+ansible-playbook -i hosts.yml picodata.yml -t start -e filter="default_1_1"
+```
+
+Пример команды для запуска всех инстансов репликасета с именем `default_1`:
+```bash
+ansible-playbook -i hosts.yml picodata.yml -t start -e filter="default_1"
 ```
 
 ---

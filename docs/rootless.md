@@ -144,7 +144,6 @@ ansible-playbook -i <inventory> picodata.yml -t remove_become -u sysadm -k
 В инвентарном файле:
 - при необходимости определить каталоги: `supervisord_dir`
 - выставить значение переменной `init_system` в `supervisord`
-- отключить автогенерацию имен инстансов `autonames: false`
 
 Первоначальная настройка серверов, инсталляция и удаление кластера проводятся теми же командами, как и для `supervisord`
 
