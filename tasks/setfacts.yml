@@ -50,3 +50,18 @@
   ansible.builtin.set_fact:
     autonames: false
   when: init_system == 'supervisord'
+
+- name: ({{ cluster_name }}) setfacts Set memtx_dir
+  ansible.builtin.set_fact:
+    memtx_dir: '{{ data_dir }}'
+  when: memtx_dir is undefined
+
+- name: ({{ cluster_name }}) setfacts Set vinyl_dir
+  ansible.builtin.set_fact:
+    vinyl_dir: '{{ data_dir }}'
+  when: vinyl_dir is undefined
+
+- name: ({{ cluster_name }}) setfacts Set wal_dir
+  ansible.builtin.set_fact:
+    wal_dir: '{{ data_dir }}'
+  when: wal_dir is undefined

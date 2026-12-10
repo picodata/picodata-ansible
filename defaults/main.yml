@@ -49,17 +49,19 @@ conf_dir: '/etc/picodata'
 # размещение данных
 data_dir: '/var/lib/picodata'
 
-# размещение данных для memtx
-# доступно с версии picodata 26.2
-memtx_dir: '/var/lib/picodata'
+### Переменные memtx_dir, vinyl_dir и wal_dir должны задаваться в инвентарном файле и только там!
+#
+# # размещение данных для memtx
+# # доступно с версии picodata 26.2
+# memtx_dir: '/var/lib/picodata'
 
-# размещение данных для vinyl
-# доступно с версии picodata 26.2
-vinyl_dir: '/var/lib/picodata'
+# # размещение данных для vinyl
+# # доступно с версии picodata 26.2
+# vinyl_dir: '/var/lib/picodata'
 
-# размещение файлов WAL
-# доступно с версии picodata 26.2
-wal_dir: '/var/lib/picodata'
+# # размещение файлов WAL
+# # доступно с версии picodata 26.2
+# wal_dir: '/var/lib/picodata'
 
 # размещение служебных данных (плагинов)
 share_dir: '/usr/share/picodata'
