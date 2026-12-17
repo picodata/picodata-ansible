@@ -15,6 +15,17 @@ workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       when: never
+
+    # Не запускать pipeline после push/merge в master
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: never
+
+    # Не запускать branch pipeline, если изменён .gitlab-ci.yml
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH
+      changes:
+        - .gitlab-ci.yml
+      when: never
+
     - when: always
 
 stages:
