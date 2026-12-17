@@ -65,3 +65,7 @@
   ansible.builtin.set_fact:
     wal_dir: '{{ data_dir }}'
   when: wal_dir is undefined
+
+- name: ({{ cluster_name }}) Merge systemd params
+  ansible.builtin.set_fact:
+    systemd_params: '{{ systemd_params_default | ansible.builtin.combine(systemd_params | default({})) }}'

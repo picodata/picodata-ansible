@@ -1,0 +1,114 @@
+---
+# tasks for update cluster
+
+- name: ({{ cluster_name }}) Set tag variable
+  ansible.builtin.set_fact:
+    tag: 'update'
+
+- name: ({{ cluster_name }}) Generate list of instances per server
+  ansible.builtin.include_tasks:
+    file: genin.yml
+  when: instances_on_host is undefined
+
+- name: ({{ cluster_name }}) Install new package
+  ansible.builtin.include_tasks:
+    file: install_packages.yml
+
+- name: ({{ cluster_name }}) Get new version of picodata from shell
+  ansible.builtin.shell:
+    cmd: '{{ bin_dir }}/picodata -V |head -1 | cut -f 1 -d "," | cut -f 2 -d " "'
+  register: result
+  changed_when: false
+
+- name: ({{ cluster_name }}) Put new version of picodata in var
+  ansible.builtin.set_fact:
+    picodata_new_version: '{{ result.stdout }}'
+
+- name: Processing sql for old picodata
+  block:
+  - name: ({{ cluster_name }}) Get information about current version from service tables before picodata 26
+    ansible.builtin.shell:
+      cmd: >
+          echo "SELECT picodata_version FROM _pico_instance WHERE name='{{ list_instance_names[0] }}';"
+          | {{ bin_dir }}/picodata admin {{ run_dir }}/{{ cluster_name }}/{{ instances_on_host[0] }}.sock
+          | grep '|' | grep -v '+-' | grep -Ev 'picodata_version' | tr -d ' ' | cut -f 2 -d '|'
+    register: result_sql
+    changed_when: false
+
+  - name: ({{ cluster_name }}) Put current version of picodata in var
+    ansible.builtin.set_fact:
+      picodata_cur_version: '{{ result_sql.stdout }}'
+
+  when: picodata_new_version is version('26.0.0', '<')
+
+- name: Processing sql for picodata 26 and later
+  block:
+
+  - name: ({{ cluster_name }}) Get information about current version from service tables picodata 26 and later
+    picodata_sql:
+      socket: '{{ run_dir }}/{{ cluster_name }}/{{ instances_on_host[0] }}.sock'
+      sql: "SELECT picodata_version FROM _pico_instance WHERE name='{{ list_instance_names[0] }}';"
+    register: result_sql
+
+  - name: ({{ cluster_name }}) Put current version of picodata in var
+    ansible.builtin.set_fact:
+      picodata_cur_version: '{{ (result_sql.rows | map(attribute="picodata_version") | list)[0] }}'
+
+  when: picodata_new_version is version('26.1', '>=')
+
+- debug:
+    msg: 'Current version: {{ picodata_cur_version }}  New version: {{ picodata_new_version }}'
+
+- name: ({{ cluster_name }}) Check picodata_cur_version
+  ansible.builtin.fail:
+    msg: 'Проблема с получением версии инстанса, проверьте работу кластера - все инстансы должны быть `Online`'
+  when: picodata_cur_version | default('') == ''
+
+- name: ({{ cluster_name }}) Put minors version of picodata in var
+  ansible.builtin.set_fact:
+    minor_cur: "{{ picodata_cur_version.split('.')[0] }}.{{ picodata_cur_version.split('.')[1] }}"
+    minor_new: "{{ picodata_new_version.split('.')[0] }}.{{ picodata_new_version.split('.')[1] }}"
+
+- name: ({{ cluster_name }}) Check if update is required
+  ansible.builtin.fail:
+    msg: 'Обновление не требуется'
+  when: picodata_new_version == picodata_cur_version
+
+- name: Proccessing set failure domain
+  block:
+
+  - name: ({{ cluster_name }}) Set actual failure domain
+    ansible.builtin.set_fact:
+      fd: '"G":"{{ group_names }}","H":"{{ inventory_hostname }}"'
+    when: ver_fd | int == 2
+
+  - name: ({{ cluster_name }}) Set failure domain for previous version
+    ansible.builtin.set_fact:
+      fd: '"DC":"{{ group_names }}","HOST":"{{ inventory_hostname }}"'
+    when: ver_fd | int  == 1
+
+  - name: ({{ cluster_name }}) Debug failure domain
+    ansible.builtin.debug:
+      msg: 'fd is {{ fd }}'
+
+  when: not fd_uniq_per_instance
+# end block
+
+- name: ({{ cluster_name }}) Init start values
+  ansible.builtin.set_fact:
+    cnt: 0
+    db_config_all: ''
+    db_config_tiers: ''
+
+- name: ({{ cluster_name }}) Tiers setup
+  ansible.builtin.include_tasks:
+    file: tiers_setup.yml
+  loop: "{{ lookup('ansible.builtin.dict', tiers, wantlist=True) }}"
+  loop_control:
+    loop_var: tier
+    extended: true
+  when: minor_new != minor_cur
+
+- name: ({{ cluster_name }}) Restart instances
+  ansible.builtin.include_tasks:
+    file: restart.yml

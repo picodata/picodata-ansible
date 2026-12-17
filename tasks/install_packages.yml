@@ -25,6 +25,9 @@
       ansible.builtin.apt:
         deb: '/tmp/{{ pkg_name }}'
         state: present
+      environment:
+        NEEDRESTART_MODE: "l"
+        NEEDRESTART_SUSPEND: "1"
       when: ansible_pkg_mgr == 'apt'
 
     - name: ({{ cluster_name }}) Install Picodata package for Altlinux
@@ -60,6 +63,9 @@
       ansible.builtin.package:
         name:
           - '{{ package_with_version }}'
+      environment:
+        NEEDRESTART_MODE: "l"
+        NEEDRESTART_SUSPEND: "1"
       when: ansible_os_family != 'Altlinux'
 
     - name: ({{ cluster_name }}) Install Picodata soft for Altlinux based distrs

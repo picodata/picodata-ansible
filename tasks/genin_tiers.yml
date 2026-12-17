@@ -82,7 +82,7 @@
 
 - name: ({{ cluster_name }}) genin Check instances_per_server on shrink for tier {{ tier.key }}
   ansible.builtin.fail:
-    msg: 'Ошибка! В настоящий момент picodata не может урезать кластер! Такая возможность появится в версии 26.2!'
+    msg: 'Ошибка! В настоящий момент picodata не может урезать кластер! Такая возможность появится в следующих версиях!'
   when: instances_per_server_from_report is defined and instances_per_server|int < instances_per_server_from_report|int and props_from_report is defined
   run_once: true
 # end block of Check on shrink or expand of cluster

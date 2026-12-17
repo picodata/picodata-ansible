@@ -46,7 +46,7 @@
 
   - name: ({{ cluster_name }}) Check instances_per_server on shrink for tier {{ tier.key }}
     ansible.builtin.fail:
-      msg: 'Ошибка! В настоящий момент picodata не может урезать кластер! Такая возможность появится в версии 26.2!'
+      msg: 'Ошибка! В настоящий момент picodata не может урезать кластер! Такая возможность появится в следующих версиях!'
     when: instances_per_server|int + 1 < start_num|int
 
   - name: ({{ cluster_name }}) Setup instances for tier {{ tier.key }}

@@ -75,6 +75,10 @@
       ansible.builtin.set_fact:
         pre_backup_count: "{{ count_before_raw.stdout | regex_search('\\d+') }}"
 
+    - name: Verify custom SQL module on supported Picodata versions
+      ansible.builtin.include_tasks: ../shared/verify_sql_module.yml
+      when: picodata_version is version('26.1', '>=')
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # ТЕСТ 1: Создание бэкапа
 # ═══════════════════════════════════════════════════════════════════════════════

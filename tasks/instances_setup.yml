@@ -103,7 +103,7 @@
       vinyldir_tier: { 'vinyl': { 'dir': '{{ vinyl_dir }}/{{ cluster_name }}/{{ instance_name }}' } }
     when: vinyl_dir != data_dir
 
-  when: picodata_version is version('26.2', '>=')
+  when: picodata_new_version|default(picodata_version) is version('26.2', '>=')
 # end block
 
 - name: ({{ cluster_name }}) Merge config with memtx_dir
@@ -275,6 +275,7 @@
       retries: 3
       delay: 5
       changed_when: result.stdout_lines[0] != "0"
+      when:  tag != 'update'
 
     - name: ({{ cluster_name }}) Setup auth in WebUI
       ansible.builtin.shell:
@@ -308,4 +309,4 @@
       changed_when: result.stdout_lines[1] != "0"
 
   run_once: true
-  when: cnt | int == 1
+  when: cnt | int == 1 and tag != 'update'

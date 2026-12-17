@@ -139,16 +139,6 @@
   when: init_system == 'supervisord' and systemd_scope == 'user'
 # end block
 
-- name: ({{ cluster_name }}) Merge systemd params
-  ansible.builtin.set_fact:
-    systemd_params: '{{ systemd_params_default | ansible.builtin.combine(systemd_params | default({})) }}'
-
-- name: ({{ cluster_name }}) Debug systemd_params
-  ansible.builtin.debug:
-    var: systemd_params
-  run_once: true
-  when: debug == true
-
 - name: ({{ cluster_name }}) Generate template file for systemd
   become: true
   become_user: '{{ systemd_user }}'

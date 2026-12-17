@@ -1,0 +1,106 @@
+---
+- name: Select rows through custom SQL module
+  picodata_sql:
+    socket: '{{ run_dir }}/{{ cluster_name }}/{{ instances_on_host[0] }}.sock'
+    sql: >-
+      SELECT name, picodata_version FROM _pico_instance
+      ORDER BY name LIMIT 1;
+  register: module_select
+  run_once: true
+
+- name: Assert native SELECT result
+  ansible.builtin.assert:
+    that:
+      - not module_select.changed
+      - module_select.result_count == 1
+      - module_select.row_count == 1
+      - module_select.rows | length == 1
+      - module_select.rows[0].name is string
+      - module_select.rows[0].name | length > 0
+      - module_select.rows[0].picodata_version is string
+      - module_select.results[0].kind == 'rows'
+  run_once: true
+
+- name: Execute DDL DML and SELECT through custom SQL module
+  picodata_sql:
+    socket: '{{ run_dir }}/{{ cluster_name }}/{{ instances_on_host[0] }}.sock'
+    sql: |
+      DROP TABLE IF EXISTS t_ansible_sql_module {{ wait_clause }};
+      CREATE TABLE t_ansible_sql_module (
+        id INTEGER NOT NULL,
+        val TEXT NOT NULL,
+        PRIMARY KEY (id)
+      ) {{ wait_clause }};
+      INSERT INTO t_ansible_sql_module VALUES (1, 'alpha');
+      SELECT id, val FROM t_ansible_sql_module;
+  register: module_script
+  run_once: true
+
+- name: Assert ordered script results and changed status
+  ansible.builtin.assert:
+    that:
+      - module_script.changed
+      - module_script.result_count == 4
+      - module_script.results[0].kind == 'affected'
+      - module_script.results[1].kind == 'affected'
+      - module_script.results[2].kind == 'affected'
+      - module_script.results[2].row_count == 1
+      - module_script.results[3].kind == 'rows'
+      - "module_script.results[3].rows == [{'id': 1, 'val': 'alpha'}]"
+      - module_script.rows is not defined
+  run_once: true
+
+- name: Execute standalone EXPLAIN through custom SQL module
+  picodata_sql:
+    socket: '{{ run_dir }}/{{ cluster_name }}/{{ instances_on_host[0] }}.sock'
+    sql: EXPLAIN SELECT id, val FROM t_ansible_sql_module;
+  register: module_explain
+  run_once: true
+
+- name: Assert standalone EXPLAIN text result
+  ansible.builtin.assert:
+    that:
+      - not module_explain.changed
+      - module_explain.result_count == 1
+      - module_explain.results[0].kind == 'text'
+      - module_explain.text | length > 0
+  run_once: true
+
+- name: Select rows with a dumb terminal in the task environment
+  picodata_sql:
+    socket: '{{ run_dir }}/{{ cluster_name }}/{{ instances_on_host[0] }}.sock'
+    sql: SELECT 1 AS x;
+  environment:
+    TERM: dumb
+  register: module_dumb_term
+  run_once: true
+
+- name: Assert machine-readable result regardless of TERM
+  ansible.builtin.assert:
+    that:
+      - not module_dumb_term.changed
+      - module_dumb_term.result_count == 1
+      - "module_dumb_term.rows == [{'x': 1}]"
+  run_once: true
+
+- name: Check SQL error handling
+  picodata_sql:
+    socket: '{{ run_dir }}/{{ cluster_name }}/{{ instances_on_host[0] }}.sock'
+    sql: SELECT * FROM t_ansible_sql_module_missing;
+  register: module_error
+  ignore_errors: true
+  run_once: true
+
+- name: Assert SQL error is returned as module failure
+  ansible.builtin.assert:
+    that:
+      - module_error.failed
+      - module_error.rc != 0
+      - module_error.msg | length > 0
+  run_once: true
+
+- name: Remove custom SQL module test table
+  picodata_sql:
+    socket: '{{ run_dir }}/{{ cluster_name }}/{{ instances_on_host[0] }}.sock'
+    sql: DROP TABLE IF EXISTS t_ansible_sql_module {{ wait_clause }};
+  run_once: true

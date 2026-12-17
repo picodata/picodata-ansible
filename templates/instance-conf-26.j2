@@ -13,7 +13,7 @@ cluster:
 {% if params.bucket_count is defined %}
       bucket_count: {{ params.bucket_count }}
 {% endif %}
-{% if picodata_version is version('26.2', '>=') %}
+{% if (picodata_new_version|default(picodata_version)) is version('26.2', '>=') %}
 {% if params.wal_mode is defined %}
       wal_mode: {{ params.wal_mode }}
 {% endif %}
@@ -32,7 +32,7 @@ instance:
   instance_dir: '{{ data_dir }}/{{ cluster_name }}/{{ instance_name }}'
   backup_dir: '{{ backup_dir }}/{{ cluster_name }}/{{ instance_name }}'
   share_dir: '{{ share_dir }}/{{ cluster_name }}'
-{% if picodata_version is version('26.2', '>=') %}
+{% if (picodata_new_version|default(picodata_version)) is version('26.2', '>=') %}
   wal_dir: '{{ tier.value.wal_dir | default(wal_dir) }}/{{ cluster_name }}/{{ instance_name }}'
 {% endif %}
 {% if instance_override.name is defined %}
@@ -113,7 +113,7 @@ instance:
 {% if config_tier != {} %}
   {{ config_tier | to_nice_yaml(indent=2) | indent(width=2) }}
 {% endif %}
-{% if ldap is defined and picodata_version is version('26.2', '>=') %}
+{% if ldap is defined and (picodata_new_version|default(picodata_version)) is version('26.2', '>=') %}
   ldap:
     {{ ldap | to_nice_yaml(indent=2) | indent(width=4) }}
 {% endif %}
